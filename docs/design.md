@@ -30,4 +30,4 @@
   - UNKNOWN_CATEGORY: category is not in the known list.
   - UNKNOWN_SITE: site is not recognised.
  
-Rule : for every file, rows read = rows loaded + rows set aside. 
+Rule: for every file, rows read = rows loaded + rows set aside. 
