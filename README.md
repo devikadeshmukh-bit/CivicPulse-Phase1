@@ -7,3 +7,6 @@ CivicPulse Phase 1 – Data Foundation and Service Analytics
  Warehouse + Measures : Karishma |
  Dashboard : Devika |
  Report : Simran |
+
+## Documents
+- [Design document](docs/design.md)
