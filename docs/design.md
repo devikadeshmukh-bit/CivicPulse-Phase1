@@ -1,32 +1,47 @@
 # Design Document 
 
-## Tables
+##Tables
 
-- raw : The files as received, never changed.
-  Columns: REQ_NO, RAISED_ON, COMPLETED_ON, CATEGORY, SITE, STATUS, SOURCE, FLAT, PRIORITY
-- rejects: Rows set aside with a reason.
-  Columns: source_file, REQ_NO, reason_code
-- run_log: One row per file loaded.
-  Columns: source_file, rows_read, rows_loaded, rows_set_aside, time_taken
-- fact: One clean row per request.
-  Columns: req_no, raised_at, completed_at, category, site, status, priority 
-- dimensions: Lookup tables.
-- category: category, priority
-- site: site, time_allowed, penalty_rate, monthly_cap, working_hours_only
-- calendar: date, week, month
-- daily: One row per day, site and category.
-  Columns: date, site, category, opened, closed, open_at_end
+-Raw
+REQ_NO, RAISED_ON, COMPLETED_ON, CATEGORY, SITE, SOURCE, FLAT, PRIORITY
 
-  Resident names and mobile stay only to raw tables and are never copied to other tables.
+-Rejects
+source_file, REQ_NO, reason_code
 
-  ## Reason codes
-  
-  - DUPLICATE_REQ: same request number logged twice.
-  - TEST_ROW: category says TEST, so it is not a request.
-  - NOT_A_REQUEST: amenity booking or visitor pass.
-  - BAD_DATE: the date cannot be read.
-  - CLOSED_BEFORE_RAISED: completed time is earlier than raised time.
-  - UNKNOWN_CATEGORY: category is not in the known list.
-  - UNKNOWN_SITE: site is not recognised.
- 
-Rule: for every file, rows read = rows loaded + rows set aside. 
+-Run log
+source_file, rows read, rows loaded, rows rejected and reason for rejection, duration of run
+
+-Fact
+Single fact record for each request. req_no, raised at, completed at, category, site, status and priority.
+
+-Dimensions
+Category and priority look-up table.
+
+-Site
+site, allowed time, penalty rate, monthly limit and whether working hours only.
+
+-Calendar
+date and week and month.
+
+-Daily
+One record per day for each site and category. date, site, category, open, close and open at end.
+
+Resident names and mobile numbers are only present in raw tables and are never transferred to other tables.
+
+## Reasons for rejecting records
+
+DUPLICATE_REQ – request number appears more than once.
+
+TEST_ROW – category is TEST so is not a request.
+
+NOT_A_REQUEST – relates to booking of an amenity or visitor’s pass.
+
+BAD_DATE – date is unreadable.
+
+CLOSED_BEFORE_RAISED – completion date is before raising date.
+
+UNKNOWN_CATEGORY – category is not on the permitted list.
+
+UNKNOWN_SITE – site is not recognised.
+
+Note – For each file the number of rows read will equal the sum of those loaded and those rejected.
