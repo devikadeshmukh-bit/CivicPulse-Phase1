@@ -8,7 +8,10 @@ from time import perf_counter
 
 
 folder = Path(__file__).parent
-csv_files = sorted(folder.glob("AEFS_requests_*.csv"))
+csv_files = sorted(
+    file for file in folder.glob("AEFS_requests_*.csv")
+    if file.stem != "AEFS_requests_targets"
+)
 database_file = folder / "AEFS_requests.sqlite3"
 valid_categories = {
     "carpentry",

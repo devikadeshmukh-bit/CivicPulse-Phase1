@@ -5,3 +5,15 @@ __pycache__/
 .pytest_cache/
 *.duckdb
 *.wal
+# Confidential client data - never upload to GitHub
+AEFS_requests*.csv
+AEFS_requests.sqlite3
+
+# Local databases
+*.duckdb
+*.wal
+
+# Python generated files
+_pycache_/
+*.pyc
+.pytest_cache/
