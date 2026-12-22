@@ -1,6 +1,5 @@
 -- R13: Contract compliance staging
--- Priority is derived from the approved category mapping.
--- Compliance remains pending until site contract terms are confirmed.
+-- Contract values remain pending until confirmed.
 
 CREATE OR REPLACE VIEW r13_compliance_staging AS
 
@@ -16,10 +15,26 @@ SELECT
     r.completed_at,
     r.resolution_hours,
 
-    s.allowed_time,
-    s.penalty_rate,
-    s.monthly_limit,
-    s.working_hours_only,
+    CASE
+        WHEN r.priority_id = 1 THEN s.p1_allowed_hours
+        WHEN r.priority_id = 2 THEN s.p2_allowed_hours
+        WHEN r.priority_id = 3 THEN s.p3_allowed_hours
+        ELSE NULL
+    END AS allowed_time,
+
+    CASE
+        WHEN r.priority_id = 1 THEN s.p1_penalty_rate
+        WHEN r.priority_id = 2 THEN s.p2_penalty_rate
+        WHEN r.priority_id = 3 THEN s.p3_penalty_rate
+        ELSE NULL
+    END AS penalty_rate,
+
+    s.monthly_cap AS monthly_limit,
+
+    CASE
+        WHEN r.priority_id = 1 THEN FALSE
+        ELSE COALESCE(s.p2_p3_working_hours_only, FALSE)
+    END AS working_hours_only,
 
     CASE
         WHEN r.completed_at IS NULL THEN 'NOT_COMPLETED'
