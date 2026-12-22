@@ -1,13 +1,13 @@
 # Findings Report
 
-## Direct answer
+## Answer to the client's question
 
-## Which sites account for most of the penalty exposure
+## Penalty exposure by site
 
-## Which categories of request account for most of the penalty exposure
+## Penalty exposure by category
 
-## How much of the penalty exposure comes from requests that were on hold
+## Requests that ended on hold
 
-## Evidence and limits
+## Data quality limits
 
 ## Recommendations
