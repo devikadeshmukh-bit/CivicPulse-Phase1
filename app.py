@@ -10,52 +10,39 @@ st.set_page_config(
     layout="wide"
 )
 
-DB_PATH = Path(__file__).parent / "civicpulse.duckdb"
+DB_PATH = Path(__file__).parent / "public_dashboard.duckdb"
 
 st.title("CivicPulse")
 st.subheader("Service Analytics Dashboard")
-st.caption("Aravali Estates Facility Services | November 2025 – October 2026")
+st.caption(
+    "Aravali Estates Facility Services | "
+    "November 2025 – October 2026"
+)
 
 if not DB_PATH.exists():
-    st.error("Database not found. Keep civicpulse.duckdb beside app.py.")
+    st.error("Public dashboard database not found.")
     st.stop()
+
 
 @st.cache_data
 def load_data():
     con = duckdb.connect(str(DB_PATH), read_only=True)
 
-    requests = con.execute("""
-        SELECT
-            f.req_no,
-            f.raised_at,
-            f.completed_at,
-            f.status,
-            COALESCE(s.site_name, 'Unallocated') AS site_name,
-            COALESCE(c.category_name, 'Unclassified') AS category_name,
-            COALESCE(p.priority_name, 'Unassigned') AS priority_name
-        FROM fact_requests f
-        LEFT JOIN dim_site s ON f.site_id = s.site_id
-        LEFT JOIN dim_category c ON f.category_id = c.category_id
-        LEFT JOIN dim_priority p ON f.priority_id = p.priority_id
-    """).df()
+    requests = con.execute(
+        "SELECT * FROM request_summary"
+    ).df()
 
-    compliance = con.execute("""
-        SELECT compliance_status, COUNT(*) AS requests
-        FROM r13_compliance_staging
-        GROUP BY compliance_status
-    """).df()
+    compliance = con.execute(
+        "SELECT * FROM compliance_summary"
+    ).df()
 
-    holds = con.execute("""
-        SELECT hold_reporting_category, COUNT(*) AS requests
-        FROM r14_on_hold_staging
-        GROUP BY hold_reporting_category
-    """).df()
+    holds = con.execute(
+        "SELECT * FROM holds_summary"
+    ).df()
 
-    penalties = con.execute("""
-        SELECT snapshot_status, calculation_status, COUNT(*) AS records
-        FROM r20_penalty_exposure_staging
-        GROUP BY snapshot_status, calculation_status
-    """).df()
+    penalties = con.execute(
+        "SELECT * FROM penalty_summary"
+    ).df()
 
     con.close()
     return requests, compliance, holds, penalties
@@ -71,24 +58,18 @@ if requests.empty:
     st.warning("No request records found.")
     st.stop()
 
-requests["raised_at"] = pd.to_datetime(requests["raised_at"])
-requests["completed_at"] = pd.to_datetime(requests["completed_at"])
+requests["month"] = pd.to_datetime(requests["month"])
 
-# Sidebar filters
 st.sidebar.header("Dashboard Filters")
 
-sites = sorted(requests["site_name"].dropna().unique())
+sites = sorted(requests["site_name"].unique())
 selected_sites = st.sidebar.multiselect(
-    "Select sites",
-    sites,
-    default=sites
+    "Select sites", sites, default=sites
 )
 
-priorities = sorted(requests["priority_name"].dropna().unique())
+priorities = sorted(requests["priority_name"].unique())
 selected_priorities = st.sidebar.multiselect(
-    "Select priorities",
-    priorities,
-    default=priorities
+    "Select priorities", priorities, default=priorities
 )
 
 filtered = requests[
@@ -96,11 +77,10 @@ filtered = requests[
     & requests["priority_name"].isin(selected_priorities)
 ].copy()
 
-# KPI cards
-total = filtered["req_no"].nunique()
-completed = filtered["completed_at"].notna().sum()
-open_requests = total - completed
-completion_rate = (completed / total * 100) if total else 0
+total = int(filtered["total_requests"].sum())
+completed = int(filtered["completed_requests"].sum())
+open_requests = int(filtered["open_requests"].sum())
+completion_rate = completed / total * 100 if total else 0
 
 a, b, c, d = st.columns(4)
 a.metric("Total Requests", f"{total:,}")
@@ -110,106 +90,95 @@ d.metric("Completion Rate", f"{completion_rate:.1f}%")
 
 st.divider()
 
-# Monthly trend
 st.subheader("Monthly Request Trend")
 
 monthly = (
-    filtered.dropna(subset=["raised_at"])
-    .assign(month=lambda x: x["raised_at"].dt.to_period("M").astype(str))
-    .groupby("month")
-    .agg(Requests=("req_no", "nunique"))
-    .reset_index()
+    filtered.groupby("month", as_index=False)["total_requests"]
+    .sum()
+    .sort_values("month")
 )
 
 if not monthly.empty:
+    monthly["month_label"] = monthly["month"].dt.strftime("%b %Y")
     fig = px.line(
         monthly,
-        x="month",
-        y="Requests",
+        x="month_label",
+        y="total_requests",
         markers=True,
-        title="Requests Raised by Month"
+        title="Requests Raised by Month",
+        labels={
+            "month_label": "Month",
+            "total_requests": "Requests"
+        }
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
-# Site and priority charts
 left, right = st.columns(2)
 
 with left:
     st.subheader("Requests by Site")
     site_data = (
-        filtered.groupby("site_name")["req_no"]
-        .nunique()
-        .reset_index(name="Requests")
-        .sort_values("Requests", ascending=False)
+        filtered.groupby("site_name", as_index=False)["total_requests"]
+        .sum()
+        .sort_values("total_requests", ascending=False)
     )
     st.plotly_chart(
-        px.bar(site_data, x="site_name", y="Requests"),
-        use_container_width=True
+        px.bar(site_data, x="site_name", y="total_requests"),
+        width="stretch"
     )
 
 with right:
     st.subheader("Priority Distribution")
     priority_data = (
-        filtered.groupby("priority_name")["req_no"]
-        .nunique()
-        .reset_index(name="Requests")
+        filtered.groupby("priority_name", as_index=False)["total_requests"]
+        .sum()
     )
     st.plotly_chart(
         px.pie(
             priority_data,
             names="priority_name",
-            values="Requests",
+            values="total_requests",
             hole=0.4
         ),
-        use_container_width=True
+        width="stretch"
     )
 
 st.divider()
 
-# Compliance
 st.subheader("Contract Compliance")
-
 if not compliance.empty:
-    st.dataframe(compliance, use_container_width=True)
+    st.dataframe(compliance, width="stretch")
 else:
     st.info("No compliance records available.")
 
-# Holds
 st.subheader("On-Hold Requests")
-
 if not holds.empty:
-    st.dataframe(holds, use_container_width=True)
+    st.dataframe(holds, width="stretch")
 else:
     st.info("No hold records available.")
 
-# Penalty status
 st.subheader("Penalty Exposure Status")
-
 st.warning(
     "Penalty amounts are not presented as final. "
     "Contract confirmation is pending."
 )
-
 if not penalties.empty:
-    st.dataframe(penalties, use_container_width=True)
+    st.dataframe(penalties, width="stretch")
 else:
-    st.info("No penalty exposure records available.")
+    st.info("No penalty records available.")
 
-# Site summary
 st.subheader("Site Performance Summary")
-
 summary = (
-    filtered.groupby("site_name")
+    filtered.groupby("site_name", as_index=False)
     .agg(
-        Total_Requests=("req_no", "nunique"),
-        Completed=("completed_at", lambda x: x.notna().sum()),
-        Open=("completed_at", lambda x: x.isna().sum())
+        Total_Requests=("total_requests", "sum"),
+        Completed=("completed_requests", "sum"),
+        Open=("open_requests", "sum")
     )
-    .reset_index()
 )
-
-st.dataframe(summary, use_container_width=True)
+st.dataframe(summary, width="stretch")
 
 st.caption(
-    "CivicPulse Phase 1 | Data source: Validated DuckDB warehouse"
+    "CivicPulse Phase 1 | "
+    "Data source: Aggregated privacy-screened dashboard database"
 )
