@@ -5,7 +5,7 @@ CivicPulse Phase 1 – Data Foundation and Service Analytics
 
  Loader + Checks : Rahul |
  Warehouse + Measures : Karishma |
- Dashboard : Devika |
+ Dashboard : Karishma|
  Report : Simran Singh (simransinghmoon878910-rgb)
 
 ## Documents
