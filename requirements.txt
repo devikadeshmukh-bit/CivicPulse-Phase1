@@ -48,4 +48,8 @@ urllib3==2.8.0
 uvicorn==0.55.0
 watchdog==7.1.1
 websockets==17.4
+<<<<<<< HEAD
 plotly ==6.3.2
+=======
+plotly==6.3.1
+>>>>>>> b999564b35483ff7aacdf1c266cd25153abb6505

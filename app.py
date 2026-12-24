@@ -20,7 +20,11 @@ st.caption(
 )
 
 if not DB_PATH.exists():
+<<<<<<< HEAD
     st.error("Public dashboard database not found.")
+=======
+    st.error("Database not found. Keep public_dashboard.duckdb beside app.py.")
+>>>>>>> b999564b35483ff7aacdf1c266cd25153abb6505
     st.stop()
 
 
@@ -179,6 +183,10 @@ summary = (
 st.dataframe(summary, width="stretch")
 
 st.caption(
+<<<<<<< HEAD
     "CivicPulse Phase 1 | "
     "Data source: Aggregated privacy-screened dashboard database"
+=======
+    "CivicPulse Phase 1 | Data source: Validated DuckDB warehouse"
+>>>>>>> b999564b35483ff7aacdf1c266cd25153abb6505
 )
