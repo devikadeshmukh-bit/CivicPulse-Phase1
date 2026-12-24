@@ -11,6 +11,9 @@ CivicPulse Phase 1 – Data Foundation and Service Analytics
 ## Documents
 - [Design document](docs/design.md)
 - [Measure definitions](docs/measures.md)
+- (docs/PRIVACY_AND_PIPELINE_CHECK.md)
+- (findings.md)
+  
 
 ## About the Project
 The project uses service request data to create useful reports and an interactive dashboard. It helps make service information easier to understand.
