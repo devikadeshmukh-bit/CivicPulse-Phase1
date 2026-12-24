@@ -10,7 +10,7 @@ st.set_page_config(
     layout="wide"
 )
 
-DB_PATH = Path(__file__).parent / "civicpulse.duckdb"
+DB_PATH = Path(__file__).parent / "public_dashboard.duckdb"
 
 st.title("CivicPulse")
 st.subheader("Service Analytics Dashboard")
