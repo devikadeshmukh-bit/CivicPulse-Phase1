@@ -12,10 +12,10 @@ CivicPulse Phase 1 – Data Foundation and Service Analytics
 - [Design document](docs/design.md)
 - [Measure definitions](docs/measures.md)
 
-##About the Project
+## About the Project
 The project uses service request data to create useful reports and an interactive dashboard. It helps make service information easier to understand.
 
-##Tools Used
+## Tools Used
 Python
 SQL
 SQLite
@@ -24,17 +24,17 @@ Streamlit
 Pandas
 Plotly
 
-##My Contribution
+## My Contribution
 I worked on the data warehouse, analytical measures and dashboard. I also worked on SQL queries, data validation and testing.
 I helped create the Streamlit dashboard to show service information through charts, tables and other visual reports.
 
-##How to Run
+## How to Run
 Install the required packages:
 pip install -r requirements.txt
 
-#Start the dashboard:
+# Start the dashboard:
 streamlit run app.py
 
-##Project Details
+## Project Details
 Project: CivicPulse Phase 1
 Internship: LogicVeda – Data Science and Analytics
