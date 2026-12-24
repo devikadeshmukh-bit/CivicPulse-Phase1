@@ -17,7 +17,7 @@ st.subheader("Service Analytics Dashboard")
 st.caption("Aravali Estates Facility Services | November 2025 – October 2026")
 
 if not DB_PATH.exists():
-    st.error("Database not found. Keep civicpulse.duckdb beside app.py.")
+    st.error("Database not found. Keep public_dashboard.duckdb beside app.py.")
     st.stop()
 
 @st.cache_data
