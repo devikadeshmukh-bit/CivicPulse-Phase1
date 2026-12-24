@@ -11,8 +11,8 @@ CivicPulse Phase 1 – Data Foundation and Service Analytics
 ## Documents
 - [Design document](docs/design.md)
 - [Measure definitions](docs/measures.md)
-- (docs/PRIVACY_AND_PIPELINE_CHECK.md)
-- (findings.md)
+- [Privacy and Pipeline Check](docs/PRIVACY_AND_PIPELINE_CHECK.md)
+- [Project Findings](findings.md)
   
 
 ## About the Project
