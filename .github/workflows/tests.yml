@@ -27,3 +27,12 @@ jobs:
 
       - name: Run tests
         run: python -m pytest -q
+
+      - name: Check for merge conflict markers
+        run: |
+          if git grep -n -E '^(<<<<<<<|=======|>>>>>>>)' -- '*.py' '*.sql' '*.yml'; then
+            echo "Merge conflict markers found. Please fix them."
+            exit 1
+          else
+            echo "No merge conflict markers found."
+          fi
