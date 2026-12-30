@@ -17,3 +17,5 @@ AEFS_requests.sqlite3
 _pycache_/
 *.pyc
 .pytest_cache/
+# Local dashboard database
+public_dashboard.duckdb
